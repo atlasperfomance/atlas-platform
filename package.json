@@ -1,0 +1,21 @@
+{
+  "name": "atlas-platform",
+  "version": "1.0.0",
+  "description": "Plataforma de Relatórios de Marketing Digital",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server -p 3000",
+    "build": "echo 'No build required'"
+  },
+  "keywords": [
+    "marketing",
+    "analytics",
+    "reports"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.38.0",
+    "jsonwebtoken": "^9.1.0"
+  }
+}
