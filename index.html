@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
 <title>Atlas — Plataforma de Resultados</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -15,10 +15,11 @@
   --c2:#f9556a;--c3:#34d399;--c4:#fbbf24;--c5:#38bdf8;
   --text:#ddddf0;--muted:#5b5b7a;--dim:#1c1c2e;
   --good:#34d399;--warn:#fbbf24;--bad:#f9556a;
+  --font-apple:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:var(--font-apple);min-height:100vh;overflow-x:hidden}
 body::before{content:'';position:fixed;inset:0;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
   pointer-events:none;z-index:0}
@@ -42,9 +43,8 @@ body::before{content:'';position:fixed;inset:0;
   position:relative;z-index:1;
   box-shadow:0 32px 80px rgba(0,0,0,.5);
   animation:slideUp .5s cubic-bezier(.22,1,.36,1) both;
+  backdrop-filter: blur(10px);
 }
-@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .login-logo{text-align:center;margin-bottom:36px}
 .login-logo img{height:36px;filter:brightness(10)}
 .login-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;
@@ -56,15 +56,15 @@ body::before{content:'';position:fixed;inset:0;
 .login-input{
   width:100%;background:var(--dim);border:1px solid var(--border2);
   border-radius:12px;padding:14px 18px;color:var(--text);
-  font-family:'DM Mono',monospace;font-size:.95rem;letter-spacing:.12em;
+  font-family:var(--font-apple);font-size:.95rem;letter-spacing:.05em;
   outline:none;transition:border-color .15s,box-shadow .15s;
-  text-align:center;text-transform:uppercase;
+  text-align:center;
 }
 .login-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ag)}
 .login-btn{
   width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;
-  background:var(--accent);color:#fff;font-family:'DM Mono',monospace;
-  font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;
+  background:var(--accent);color:#fff;font-family:var(--font-apple);
+  font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;
   cursor:pointer;transition:all .2s;
   box-shadow:0 0 24px rgba(124,109,250,.4);
 }
@@ -73,7 +73,7 @@ body::before{content:'';position:fixed;inset:0;
   margin-top:12px;min-height:20px;transition:opacity .2s}
 
 nav{
-  position:sticky;top:0;z-index:100;background:rgba(7,7,13,.92);
+  position:sticky;top:0;z-index:100;background:rgba(7,7,13,.8);
   backdrop-filter:blur(20px);border-bottom:1px solid var(--border);
   padding:0 32px;display:none;align-items:center;
   justify-content:space-between;height:62px;
@@ -83,21 +83,16 @@ nav{
 .nav-divider{width:1px;height:24px;background:var(--border2)}
 .nav-tabs{display:flex;gap:3px}
 .nav-tab{background:none;border:none;cursor:pointer;padding:7px 14px;border-radius:9px;
-  font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;
+  font-family:var(--font-apple);font-size:.75rem;font-weight:500;
   color:var(--muted);transition:all .2s}
 .nav-tab.active{background:var(--ag);color:var(--accent)}
 .nav-right{display:flex;align-items:center;gap:12px}
 .client-switcher{
   background:var(--card);border:1px solid var(--border2);border-radius:9px;
-  padding:6px 14px;font-family:'DM Mono',monospace;font-size:.72rem;
+  padding:6px 14px;font-family:var(--font-apple);font-size:.75rem;
   color:var(--text);outline:none;cursor:pointer;
 }
-.view-toggle{display:flex;gap:3px;background:var(--dim);padding:3px;border-radius:8px}
-.view-btn{padding:5px 12px;border-radius:6px;background:none;border:none;
-  font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.06em;
-  text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all .15s}
-.view-btn.active{background:var(--card2);color:var(--text)}
-.user-chip{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted)}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted)}
 .logout-btn{background:none;border:none;color:var(--muted);cursor:pointer;
   font-size:.8rem;padding:4px;transition:color .15s}
 .logout-btn:hover{color:var(--bad)}
@@ -105,9 +100,36 @@ nav{
 .page{display:none;padding:32px;max-width:1440px;margin:0 auto;position:relative;z-index:1}
 .page.active{display:block;animation:fadeUp .4s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.sec-hdr{display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.sec-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.025em}
+.sec-sub{color:var(--muted);font-size:.75rem;margin-top:3px}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow: 0 4px 24px rgba(0,0,0,0.2)}
+.card-title{font-family:'Syne',sans-serif;font-size:.76rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;color:var(--text)}
+
+.loading-overlay {
+  position: fixed; inset: 0; background: var(--bg); z-index: 10001;
+  display: flex; align-items: center; justify-content: center;
+}
+.loader {
+  width: 40px; height: 40px; border: 3px solid var(--ag); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
 </style>
 </head>
 <body>
+
+<div id="loading-spinner" class="loading-overlay" style="display:none">
+  <div class="loader"></div>
+</div>
 
 <div id="login-screen">
   <div class="login-glow"></div>
@@ -147,10 +169,6 @@ nav{
   </div>
   <div class="nav-right">
     <select class="client-switcher manager-only" id="client-switcher" onchange="switchClient(this.value)"></select>
-    <div class="view-toggle" id="view-toggle-wrap" style="display:none">
-      <button class="view-btn" id="vbtn-manager" onclick="setView('manager')">Manager</button>
-      <button class="view-btn" id="vbtn-client" onclick="setView('client')">Client</button>
-    </div>
     <div class="user-chip">
       <span id="nav-username">...</span>
       <button class="logout-btn" onclick="doLogout()">✕</button>
@@ -160,7 +178,11 @@ nav{
 
 <div id="page-dashboard" class="page">
   <div class="sec-hdr">
-    <div><h1 class="sec-title" id="mv-titulo">Carregando...</h1><p class="sec-sub" id="mv-periodo">...</p></div>
+    <div><h1 class="sec-title" id="mv-titulo">Dashboard</h1><p class="sec-sub" id="mv-periodo">Resumo Geral</p></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Visão Geral</div>
+    <p style="color:var(--muted); font-size: 0.9rem;">Seja bem-vindo à sua nova plataforma de performance. Comece cadastrando sua primeira empresa nos ajustes.</p>
   </div>
 </div>
 
@@ -170,34 +192,28 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 let supabaseClient = null;
 let S = null;
-let currentUser = null;
 
 async function initializeApp() {
-  if (!supabaseClient) {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (session) {
-    currentUser = session.user;
-    const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
-    if (profile) {
-      S = {
-        session: { code: profile.code, name: profile.name, role: profile.role, clientId: null },
-        viewMode: 'manager', sortCol: 'score', sortDir: -1, dismissedAlerts: [], currentClientId: null, users: [], clients: []
-      };
-      const { data: clients } = await supabaseClient.from('clients').select('*');
-      S.clients = clients || [];
-      if (profile.role === 'client') {
-        const { data: access } = await supabaseClient.from('client_access').select('client_id').eq('profile_id', currentUser.id);
-        if (access && access.length > 0) S.currentClientId = access[0].client_id;
-      } else if (S.clients.length > 0) {
-        S.currentClientId = S.clients[0].id;
-      }
-      bootApp();
+  try {
+    if (!supabaseClient) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
-  } else {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session) {
+      const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
+      if (profile) {
+        S = { session: profile, clients: [] };
+        const { data: clients } = await supabaseClient.from('clients').select('*');
+        S.clients = clients || [];
+        bootApp();
+      }
+    } else {
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('main-nav').style.display = 'none';
+    }
+  } catch (err) {
+    console.error("Erro na inicialização:", err);
     document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('main-nav').style.display = 'none';
   }
 }
 
@@ -205,10 +221,15 @@ function bootApp() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('main-nav').style.display = 'flex';
   document.getElementById('nav-username').textContent = S.session.name;
+  
   const isManager = S.session.role === 'manager';
-  const toggleWrap = document.getElementById('view-toggle-wrap');
-  if (toggleWrap) toggleWrap.style.display = isManager ? 'flex' : 'none';
   document.querySelectorAll('.manager-only').forEach(el => el.style.display = isManager ? '' : 'none');
+  
+  const switcher = document.getElementById('client-switcher');
+  if (switcher) {
+    switcher.innerHTML = S.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option>Nenhuma empresa</option>';
+  }
+  
   showPage('dashboard');
 }
 
@@ -217,19 +238,31 @@ async function doLogin() {
   const password = document.getElementById('login-password').value;
   const errEl = document.getElementById('login-error');
   const btn = document.querySelector('.login-btn');
+  const spinner = document.getElementById('loading-spinner');
+
   if (!input || !password) { errEl.textContent = 'Preencha código e senha.'; return; }
-  errEl.textContent = ''; btn.textContent = 'Autenticando...'; btn.disabled = true;
+  
+  errEl.textContent = '';
+  btn.textContent = 'Autenticando...';
+  btn.disabled = true;
+  spinner.style.display = 'flex';
+
   try {
     if (!supabaseClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data: profile, error: pErr } = await supabaseClient.from('profiles').select('id').eq('code', input).single();
-    if (pErr || !profile) throw new Error('Código inválido.');
+    if (pErr || !profile) throw new Error('Código de acesso não encontrado.');
+
     let email = (input === 'ATLAS-ADMIN') ? 'atlas-admin@atlas.internal' : `${input.toLowerCase()}@atlas.internal`;
     const { error: lErr } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (lErr) throw lErr;
+    if (lErr) throw new Error('Senha incorreta para este código.');
+
     await initializeApp();
   } catch (err) {
-    errEl.textContent = err.message === 'Invalid login credentials' ? 'Senha incorreta.' : err.message;
-    btn.textContent = 'Entrar na Plataforma'; btn.disabled = false;
+    errEl.textContent = err.message;
+    btn.textContent = 'Entrar na Plataforma';
+    btn.disabled = false;
+  } finally {
+    spinner.style.display = 'none';
   }
 }
 
