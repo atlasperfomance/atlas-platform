@@ -728,25 +728,26 @@ body.manager .client-only{display:none!important}
 <body>
 
 <!-- LOGIN SCREEN -->
-<div id="login-screen">
+<div id="login-screen" style="position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:20px;">
   <div class="login-glow"></div>
-<div class="login-box">
-  <div class="login-logo"><img src="https://atlas-platform.vercel.app/logo.png" alt="Atlas" style="filter: brightness(10 );"></div>
-  <div class="login-title">Atlas Platform</div>
-  <div class="login-sub">RELATÓRIOS DE PERFORMANCE</div>
-  
-  <div style="margin-bottom: 20px;">
-    <label class="login-label">Código de Acesso</label>
-    <input type="text" class="login-input" id="login-code" placeholder="EX: ATLAS-ADMIN" spellcheck="false" autocomplete="username">
+  <div class="login-box" style="background:var(--card2); border:1px solid var(--border2); border-radius:24px; padding:40px; width:100%; max-width:400px; position:relative; z-index:10000; box-shadow:0 32px 80px rgba(0,0,0,.5);">
+    <div class="login-logo" style="text-align:center; margin-bottom:30px;"><img src="https://atlas-platform.vercel.app/logo.png" alt="Atlas" style="height:36px; filter:brightness(10 );"></div>
+    <div class="login-title" style="font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; text-align:center; margin-bottom:6px; color:var(--text);">Atlas Platform</div>
+    <div class="login-sub" style="font-size:.7rem; color:var(--muted); text-align:center; margin-bottom:28px; letter-spacing:.04em;">RELATÓRIOS DE PERFORMANCE</div>
+    
+    <div style="margin-bottom:20px;">
+      <label class="login-label" style="font-size:.62rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); display:block; margin-bottom:8px;">Código de Acesso</label>
+      <input type="text" class="login-input" id="login-code" placeholder="EX: ATLAS-ADMIN" style="width:100%; background:var(--dim); border:1px solid var(--border2); border-radius:12px; padding:14px; color:var(--text); font-family:'DM Mono',monospace; text-align:center; text-transform:uppercase;">
+    </div>
+    
+    <div style="margin-bottom:20px;">
+      <label class="login-label" style="font-size:.62rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); display:block; margin-bottom:8px;">Senha</label>
+      <input type="password" class="login-input" id="login-password" placeholder="••••••••" style="width:100%; background:var(--dim); border:1px solid var(--border2); border-radius:12px; padding:14px; color:var(--text); font-family:'DM Mono',monospace; text-align:center;">
+    </div>
+    
+    <button class="login-btn" onclick="doLogin()" style="width:100%; padding:14px; border:none; border-radius:12px; background:var(--accent); color:#fff; font-family:'DM Mono',monospace; cursor:pointer; font-weight:600; box-shadow:0 0 24px rgba(124,109,250,.4);">ENTRAR NA PLATAFORMA</button>
+    <div id="login-error" style="color:var(--bad); font-size:.72rem; text-align:center; margin-top:15px; min-height:20px;"></div>
   </div>
-  
-  <div style="margin-bottom: 20px;">
-    <label class="login-label">Senha</label>
-    <input type="password" class="login-input" id="login-password" placeholder="••••••••" autocomplete="current-password">
-  </div>
-  
-  <button class="login-btn" onclick="doLogin()">Entrar na Plataforma</button>
-  <div class="login-error" id="login-error" style="color: #f9556a; font-size: 0.75rem; text-align: center; margin-top: 15px;"></div>
 </div>
 
 
@@ -1380,35 +1381,42 @@ async function doLogin() {
     if (loginError) throw loginError;
 
     // 3. Se logou, inicializa o app
-    await initializeApp();
+async function initializeApp() {
+  const { data: { session } } = await supabase.auth.getSession();
+  
+  if (session) {
+    currentUser = session.user;
+    const { data: profile } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
     
-  } catch (err) {
-    console.error(err);
-    errEl.textContent = err.message === 'Invalid login credentials' 
-      ? 'Senha incorreta para este código.' 
-      : err.message;
-    btn.textContent = 'Entrar na Plataforma';
-    btn.disabled = false;
+    if (profile) {
+      S = {
+        session: { code: profile.code, name: profile.name, role: profile.role, clientId: null },
+        viewMode: 'manager', sortCol: 'score', sortDir: -1, dismissedAlerts: [], currentClientId: null, users: [], clients: []
+      };
+      S.clients = await DB.getClients();
+      if (profile.role === 'client') {
+        const clientIds = await DB.getClientAccess(currentUser.id);
+        if (clientIds.length > 0) S.currentClientId = clientIds[0];
+      } else if (S.clients.length > 0) {
+        S.currentClientId = S.clients[0].id;
+      }
+      bootApp(); // Se tem sessão, entra direto
+    }
+  } else {
+    // Se não tem sessão, garante que a tela de login apareça
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('main-nav').style.display = 'none';
   }
 }
 
-function bootApp(){
-  const sess=S.session;
-  if(!sess){return;}
+function bootApp() {
+  if (!S || !S.session) return;
+  document.getElementById('login-screen').style.display = 'none'; // Esconde o login
+  document.getElementById('main-nav').style.display = 'flex'; // Mostra o menu
+  document.getElementById('nav-username').textContent = S.session.name;
+  showPage('dashboard'); // Abre a primeira página
+}
 
-  document.getElementById('login-screen').style.display='none';
-  document.getElementById('main-nav').style.display='flex';
-  document.getElementById('nav-username').textContent=sess.name;
-
-  const isManager=sess.role==='manager';
-  const view=isManager?(S.viewMode||'manager'):'client';
-  setView(view,false);
-
-  if(isManager){
-    populateClientSwitcher();
-    document.querySelectorAll('.manager-only').forEach(el=>{
-      if(el.closest('nav')||el.closest('#page-dashboard')) el.style.display='';
-    });
     // Show view toggle ONLY for admin user
     const isAdmin = sess.code === 'ATLAS-ADMIN';
     const toggleWrap = document.getElementById('view-toggle-wrap');
