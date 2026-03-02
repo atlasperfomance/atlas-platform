@@ -1153,10 +1153,8 @@ body.manager .client-only{display:none!important}
 // ═══════════════════════════════════════════════════
 // SUPABASE INITIALIZATION
 // ═══════════════════════════════════════════════════
-const SUPABASE_URL = window.location.hostname === 'localhost' 
-  ? 'https://YOUR_SUPABASE_URL.supabase.co'
-  : 'https://YOUR_SUPABASE_URL.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://qvfndnwsfnkykbzwnkhj.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2Zm5kbndzZm5reWtiendua2hqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MDQwMzAsImV4cCI6MjA4Nzk4MDAzMH0.98gvOqcRb65TXaWzpgjFrlYiIWFX0PwIYunRVuM-HTo';
 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
