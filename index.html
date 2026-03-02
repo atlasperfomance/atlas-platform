@@ -123,92 +123,42 @@ nav{
 .card-title{font-family:'Syne',sans-serif;font-size:.76rem;font-weight:700;
   text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;
   display:flex;align-items:center;gap:8px;color:var(--text)}
-</style>
-</head>
-<body>
-
-<div id="login-screen">
-  <div class="login-glow"></div>
-  <div class="login-box">
-    <div class="login-logo"><img src="https://atlas-platform.vercel.app/logo.png" alt="Atlas"></div>
-    <div class="login-title">Atlas Platform</div>
-    <div class="login-sub">RELATÓRIOS DE PERFORMANCE</div>
-    
-    <div style="margin-bottom:20px;">
-      <label class="login-label">Código de Acesso</label>
-      <input type="text" class="login-input" id="login-code" placeholder="EX: ATLAS-ADMIN" spellcheck="false">
-    </div>
-    
-    <div style="margin-bottom:20px;">
-      <label class="login-label">Senha</label>
-      <input type="password" class="login-input" id="login-password" placeholder="••••••••">
-    </div>
-    
-    <button class="login-btn" onclick="doLogin()">Entrar na Plataforma</button>
-    <div class="login-error" id="login-error"></div>
-  </div>
-</div>
-
-<nav id="main-nav">
-  <div class="nav-left">
-    <div class="nav-logo"><img src="https://atlas-platform.vercel.app/logo.png" alt="Atlas"></div>
-    <div class="nav-divider"></div>
-    <div class="nav-tabs">
-      <button class="nav-tab active" onclick="showPage('dashboard')">Dashboard</button>
-      <button class="nav-tab manager-only" onclick="showPage('compare')">Comparar</button>
-      <button class="nav-tab manager-only" onclick="showPage('crm')">Anúncios</button>
-      <button class="nav-tab" onclick="showPage('vendas')">Vendas</button>
-      <button class="nav-tab manager-only" onclick="showPage('empresas')">Empresas</button>
-      <button class="nav-tab manager-only" onclick="showPage('acessos')">Acessos</button>
-      <button class="nav-tab manager-only" onclick="showPage('settings')">Ajustes</button>
-    </div>
-  </div>
-  <div class="nav-right">
-    <select class="client-switcher manager-only" id="client-switcher" onchange="switchClient(this.value)"></select>
-    <div class="view-toggle" id="view-toggle-wrap" style="display:none">
-      <button class="view-btn" id="vbtn-manager" onclick="setView('manager')">Manager</button>
-      <button class="view-btn" id="vbtn-client" onclick="setView('client')">Client</button>
-    </div>
-    <div class="user-chip">
-      <span id="nav-username">...</span>
-      <button class="logout-btn" onclick="doLogout()">✕</button>
-    </div>
-  </div>
-</nav>
-
-<div id="page-dashboard" class="page">
-  <div class="sec-hdr">
-    <div><h1 class="sec-title" id="mv-titulo">Carregando...</h1><p class="sec-sub" id="mv-periodo">...</p></div>
-  </div>
-</div>
 
 <script>
 const SUPABASE_URL = 'https://qvfndnwsfnkykbzwnkhj.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2Zm5kbndzZm5reWtiendua2hqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MDQwMzAsImV4cCI6MjA4Nzk4MDAzMH0.98gvOqcRb65TXaWzpgjFrlYiIWFX0PwIYunRVuM-HTo';
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+let supabaseClient = null;
 let S = null;
 let currentUser = null;
 
 async function initializeApp() {
-  const { data: { session } } = await supabase.auth.getSession();
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  
   if (session) {
     currentUser = session.user;
-    const { data: profile } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+    const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
+    
     if (profile) {
       S = {
         session: { code: profile.code, name: profile.name, role: profile.role, clientId: null },
         viewMode: 'manager', sortCol: 'score', sortDir: -1, dismissedAlerts: [], currentClientId: null, users: [], clients: []
       };
-      const { data: clients } = await supabase.from('clients').select('*');
+      
+      const { data: clients } = await supabaseClient.from('clients').select('*');
       S.clients = clients || [];
+      
       if (profile.role === 'client') {
-        const { data: access } = await supabase.from('client_access').select('client_id').eq('profile_id', currentUser.id);
+        const { data: access } = await supabaseClient.from('client_access').select('client_id').eq('profile_id', currentUser.id);
         if (access && access.length > 0) S.currentClientId = access[0].client_id;
       } else if (S.clients.length > 0) {
         S.currentClientId = S.clients[0].id;
       }
+      
       bootApp();
     }
   } else {
@@ -221,9 +171,13 @@ function bootApp() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('main-nav').style.display = 'flex';
   document.getElementById('nav-username').textContent = S.session.name;
+  
   const isManager = S.session.role === 'manager';
-  document.getElementById('view-toggle-wrap').style.display = isManager ? 'flex' : 'none';
+  const toggleWrap = document.getElementById('view-toggle-wrap');
+  if (toggleWrap) toggleWrap.style.display = isManager ? 'flex' : 'none';
+  
   document.querySelectorAll('.manager-only').forEach(el => el.style.display = isManager ? '' : 'none');
+  
   showPage('dashboard');
 }
 
@@ -232,16 +186,29 @@ async function doLogin() {
   const password = document.getElementById('login-password').value;
   const errEl = document.getElementById('login-error');
   const btn = document.querySelector('.login-btn');
-  if (!input || !password) { errEl.textContent = 'Preencha código e senha.'; return; }
+  
+  if (!input || !password) {
+    errEl.textContent = 'Preencha código e senha.';
+    return;
+  }
+
   errEl.textContent = '';
   btn.textContent = 'Autenticando...';
   btn.disabled = true;
+
   try {
-    const { data: profile, error: pErr } = await supabase.from('profiles').select('id').eq('code', input).single();
+    if (!supabaseClient) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    const { data: profile, error: pErr } = await supabaseClient.from('profiles').select('id').eq('code', input).single();
     if (pErr || !profile) throw new Error('Código inválido.');
+
     let email = (input === 'ATLAS-ADMIN') ? 'atlas-admin@atlas.internal' : `${input.toLowerCase()}@atlas.internal`;
-    const { error: lErr } = await supabase.auth.signInWithPassword({ email, password });
+
+    const { error: lErr } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (lErr) throw lErr;
+
     await initializeApp();
   } catch (err) {
     errEl.textContent = err.message === 'Invalid login credentials' ? 'Senha incorreta.' : err.message;
@@ -257,10 +224,15 @@ function showPage(id) {
 }
 
 function doLogout() {
-  supabase.auth.signOut().then(() => location.reload());
+  if (supabaseClient) {
+    supabaseClient.auth.signOut().then(() => location.reload());
+  } else {
+    location.reload();
+  }
 }
 
 window.addEventListener('DOMContentLoaded', initializeApp);
+
 </script>
 </body>
 </html>
